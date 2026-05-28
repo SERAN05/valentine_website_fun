@@ -1,0 +1,506 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Will You Be My Valentine?</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@100..900&family=Pacifico&display=swap"
+    rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+
+  <style>
+    :root {
+      --accent: #ff2d95;
+      --bg-1: #ffbad0;
+      --bg-2: #ffe6f2;
+      --bg-3: #fff0f5;
+      --glass: rgba(255, 255, 255, 0.6);
+      --glass-border: rgba(255, 255, 255, 0.4);
+      --shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+    }
+
+    html,
+    body {
+      height: 100%;
+      margin: 0;
+      font-family: "Outfit", system-ui, sans-serif;
+      overflow: hidden;
+    }
+
+    body {
+      background: linear-gradient(120deg, var(--bg-1), var(--bg-2), var(--bg-3));
+      background-size: 200% 200%;
+      animation: gradientBG 15s ease infinite;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      perspective: 1000px;
+    }
+
+    @keyframes gradientBG {
+      0% {
+        background-position: 0% 50%;
+      }
+
+      50% {
+        background-position: 100% 50%;
+      }
+
+      100% {
+        background-position: 0% 50%;
+      }
+    }
+
+    /* Floating hearts in background */
+    .hearts {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .heart {
+      position: absolute;
+      font-size: 20px;
+      animation: floatUp linear infinite;
+      text-shadow: 0 0 5px rgba(255, 45, 149, 0.5);
+    }
+
+    @keyframes floatUp {
+      from {
+        transform: translateY(100vh) scale(0.5);
+        opacity: 0;
+      }
+
+      10% {
+        opacity: 1;
+      }
+
+      to {
+        transform: translateY(-10vh) scale(1.2);
+        opacity: 0;
+      }
+    }
+
+    /* Card */
+    .card {
+      position: relative;
+      z-index: 5;
+      background: var(--glass);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      padding: 50px;
+      border-radius: 30px;
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--shadow);
+      text-align: center;
+      max-width: 600px;
+      transform-style: preserve-3d;
+      transform: perspective(1000px);
+      transition: transform 0.1s ease-out;
+    }
+
+    /* Cute decorations */
+    .card::before {
+      content: '🎀';
+      position: absolute;
+      top: -20px;
+      left: -20px;
+      font-size: 40px;
+      animation: bounce 3s infinite;
+    }
+
+    .card::after {
+      content: '🧸';
+      position: absolute;
+      bottom: -20px;
+      right: -20px;
+      font-size: 40px;
+      animation: bounce 3s infinite 1.5s;
+    }
+
+    @keyframes bounce {
+
+      0%,
+      100% {
+        transform: translateY(0);
+      }
+
+      50% {
+        transform: translateY(-10px);
+      }
+    }
+
+    h1 {
+      font-family: "Pacifico", cursive;
+      font-size: 3.5rem;
+      margin: 15px 0;
+      color: var(--accent);
+      text-shadow: 2px 2px 0px rgba(255, 255, 255, 0.5);
+    }
+
+    .sub {
+      margin-bottom: 30px;
+      font-size: 1.3rem;
+      color: #7a4a5a;
+    }
+
+    .btn {
+      padding: 16px 32px;
+      border-radius: 50px;
+      border: none;
+      font-family: "Outfit", sans-serif;
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+      margin: 15px;
+      transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn:hover {
+      transform: scale(1.1);
+    }
+
+    .btn:active {
+      transform: scale(0.95);
+    }
+
+    .btn-yes {
+      background: linear-gradient(135deg, #ff6fa3, #ff2d95);
+      color: white;
+      box-shadow: 0 10px 20px rgba(255, 45, 149, 0.3);
+    }
+
+    .btn-yes::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+      transition: 0.5s;
+    }
+
+    .btn-yes:hover::after {
+      left: 100%;
+    }
+
+    .btn-no {
+      background: white;
+      color: var(--accent);
+      position: fixed;
+      z-index: 20;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    /* Custom Cursor */
+    .cursor-trail {
+      position: fixed;
+      pointer-events: none;
+      font-size: 20px;
+      animation: fadeOut 1s forwards;
+      z-index: 9999;
+    }
+
+    @keyframes fadeOut {
+      to {
+        transform: translateY(-20px) scale(0);
+        opacity: 0;
+      }
+    }
+
+    /* Thank you screen */
+    .thanks {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(180deg, #fff0f5, #ffffff);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 1s ease;
+      z-index: 30;
+    }
+
+    .thanks.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .cat-wrap {
+      width: 320px;
+      height: 380px;
+      /* Taller for polaroid look */
+      background: white;
+      padding: 15px 15px 60px 15px;
+      border-radius: 5px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+      transform: rotate(-5deg);
+      transition: all 0.5s ease;
+      position: relative;
+    }
+
+    .cat-wrap:hover {
+      transform: rotate(0deg) scale(1.05);
+      z-index: 10;
+    }
+
+    .cat-wrap::after {
+      content: 'Us ❤️';
+      position: absolute;
+      bottom: 15px;
+      left: 0;
+      width: 100%;
+      text-align: center;
+      font-family: 'Pacifico', cursive;
+      font-size: 24px;
+      color: #333;
+    }
+
+    .cat-wrap img {
+      width: 100%;
+      height: 100%;
+      /* Fill the container minus padding */
+      object-fit: cover;
+      opacity: 0;
+      border: 1px solid #eee;
+    }
+
+    .cat-wrap img.show {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .romance {
+      margin-top: 20px;
+      font-size: 20px;
+      text-align: center;
+      max-width: 600px;
+    }
+
+    /* Typewriter cursor */
+    .typing-cursor::after {
+      content: '|';
+      animation: blink 1s step-end infinite;
+    }
+
+    @keyframes blink {
+
+      0%,
+      100% {
+        opacity: 1;
+      }
+
+      50% {
+        opacity: 0;
+      }
+    }
+
+    .music-btn {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: white;
+      padding: 10px 20px;
+      border-radius: 30px;
+      text-decoration: none;
+      color: var(--accent);
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+      font-weight: bold;
+      z-index: 100;
+      transition: transform 0.3s;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .music-btn:hover {
+      transform: scale(1.1);
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="hearts" id="hearts"></div>
+  <a href="https://open.spotify.com/playlist/37i9dQZF1DXcBWIGoYBM5M" target="_blank" class="music-btn">🎵 Play Music</a>
+
+  <div class="card" id="card">
+    <div style="font-weight:bold;color:#ff2d95;font-size:22px;">💌 Surprise!</div>
+    <h1>WILL YOU BE MY VALENTINE?</h1>
+    <div style="font-size:26px;">❤️ 🥰 💘 💞 💓 💕</div>
+    <p class="sub">Choose wisely... one button has trust issues.</p>
+
+    <button class="btn btn-yes" id="yesBtn">YES, OF COURSE! 💖</button>
+  </div>
+
+  <button class="btn btn-no" id="noBtn">NO</button>
+
+  <div class="thanks" id="thanks">
+    <div class="cat-wrap">
+      <img src="cat.gif" id="catImg">
+    </div>
+    <div class="romance">
+      Thank you 💖<br><br>
+      I can't wait to see you.
+      Let's make memories, laugh endlessly,
+      and turn moments into forever. 🌹✨
+    </div>
+  </div>
+
+  <script>
+    // 1. Cursor Heart Trail
+    document.addEventListener("mousemove", (e) => {
+      const heart = document.createElement("div");
+      heart.className = "cursor-trail";
+      heart.innerText = "✨"; // Sparkle or heart
+      heart.style.left = e.pageX + "px";
+      heart.style.top = e.pageY + "px";
+      document.body.appendChild(heart);
+      setTimeout(() => heart.remove(), 1000);
+    });
+
+    // 2. Background Floating Hearts
+    (function () {
+      const container = document.getElementById("hearts");
+      const emojis = ["💖", "💕", "🥰", "🌸", "🎀", "🧸"];
+      for (let i = 0; i < 30; i++) {
+        const h = document.createElement("div");
+        h.className = "heart";
+        h.innerText = emojis[Math.floor(Math.random() * emojis.length)];
+        h.style.left = Math.random() * 100 + "%";
+        h.style.animationDuration = (5 + Math.random() * 10) + "s";
+        h.style.fontSize = (15 + Math.random() * 30) + "px";
+        h.style.opacity = Math.random() * 0.7 + 0.3;
+        container.appendChild(h);
+      }
+    })();
+
+    // 3. 3D Tilt Effect
+    (function () {
+      const card = document.getElementById("card");
+      document.addEventListener("mousemove", (e) => {
+        if (window.innerWidth < 768) return;
+        const xAxis = (window.innerWidth / 2 - e.pageX) / 25;
+        const yAxis = (window.innerHeight / 2 - e.pageY) / 25;
+        card.style.transform = `rotateY(${xAxis}deg) rotateX(${yAxis}deg)`;
+      });
+    })();
+
+    // 4. Smart NO Button
+    (function () {
+      const noBtn = document.getElementById("noBtn");
+      const texts = ["Are you sure?", "Really?", "Think again!", "Don't break my heart!", "I'll cry!", "Pretty please? 🥺", "💔"];
+      let textIndex = 0;
+
+      function moveBtn() {
+        const maxX = window.innerWidth - noBtn.offsetWidth - 50;
+        const maxY = window.innerHeight - noBtn.offsetHeight - 50;
+
+        let x = Math.random() * maxX;
+        let y = Math.random() * maxY;
+
+        // Ensure it doesn't overlap too much with the card if possible, 
+        // but chaotic evasion is also fun.
+        noBtn.style.left = x + "px";
+        noBtn.style.top = y + "px";
+
+        // Change text
+        noBtn.innerText = texts[textIndex % texts.length];
+        textIndex++;
+      }
+
+      noBtn.addEventListener("mouseover", moveBtn);
+      noBtn.addEventListener("click", (e) => {
+        e.preventDefault();
+        moveBtn();
+      });
+
+      // Init position
+      moveBtn();
+    })();
+
+    // 5. YES Button Celebration
+    (function () {
+      const yes = document.getElementById("yesBtn");
+      const thanks = document.getElementById("thanks");
+      const cat = document.getElementById("catImg");
+
+      yes.addEventListener("click", () => {
+        // Confetti explosion
+        confetti({
+          particleCount: 150,
+          spread: 70,
+          origin: { y: 0.6 },
+          colors: ['#ff2d95', '#ff6fa3', '#ffffff']
+        });
+
+        // 3D Exit Animation
+        const card = document.getElementById("card");
+        card.style.transition = "all 0.8s ease";
+        card.style.transform = "scale(1.5) rotate(10deg)";
+        card.style.opacity = "0";
+
+        // Show thank you screen
+        setTimeout(() => {
+          card.style.display = "none";
+          thanks.classList.add("show");
+          setTimeout(() => cat.classList.add("show"), 200);
+
+          // More confetti loop
+          const end = Date.now() + 3000;
+          (function frame() {
+            confetti({
+              particleCount: 5,
+              angle: 60,
+              spread: 55,
+              origin: { x: 0 },
+              colors: ['#ff2d95', '#ff6fa3']
+            });
+            confetti({
+              particleCount: 5,
+              angle: 120,
+              spread: 55,
+              origin: { x: 1 },
+              colors: ['#ff2d95', '#ff6fa3']
+            });
+            if (Date.now() < end) {
+              requestAnimationFrame(frame);
+            }
+          })();
+
+        }, 500);
+      });
+    })();
+    // 6. Typewriter Effect
+    (function () {
+      const h1 = document.querySelector("h1");
+      const text = h1.innerText;
+      h1.innerText = "";
+      h1.classList.add("typing-cursor");
+
+      let i = 0;
+      function type() {
+        if (i < text.length) {
+          h1.innerText += text.charAt(i);
+          i++;
+          setTimeout(type, 100);
+        } else {
+          h1.classList.remove("typing-cursor");
+        }
+      }
+      setTimeout(type, 1000); // Start after 1s
+    })();
+  </script>
+
+</body>
+
+</html>
